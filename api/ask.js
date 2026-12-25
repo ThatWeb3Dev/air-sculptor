@@ -14,8 +14,9 @@ export function parse(t){
 
 export default async function handler(req,res){
   const say=(status,body)=>{res.setHeader('Cache-Control','no-store');res.status(status).json(body)};
-  if(req.method!=='POST')return say(405,{error:'method'});
   const {ANTHROPIC_API_KEY:key,ACCESS_CODE:code,CLAUDE_MODEL}=process.env;
+  if(req.method==='GET')return say(200,{ready:!!(key&&code)});
+  if(req.method!=='POST')return say(405,{error:'method'});
   if(!key||!code)return say(503,{error:'not_set_up'}); // never run open to everyone
   if(!timingSafeEqual(hash(dec(req.headers['x-access-code']||'')),hash(code)))return say(401,{error:'bad_code'});
   let b;try{b=req.body||{}}catch{return say(400,{error:'invalid'})}

@@ -396,7 +396,7 @@ function inkPaths(g,l,X,Y,k,color){g.lineCap=g.lineJoin='round';for(const i of l
 function inkImage(l){const b=bounds(l),s=b.getSize(V()),k=Math.min(1300/(s.x+.6),900/(s.y+.6),260),c=document.createElement('canvas');c.width=(s.x+.6)*k;c.height=(s.y+.6)*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);inkPaths(g,l,x=>(x-b.min.x+.3)*k,y=>(b.max.y-y+.3)*k,k,()=>'#000');return new Promise(r=>c.toBlob(r,'image/png'))}
 function askCode(){return new Promise(ok=>{const d=$('code');$('codeIn').value='';d.onclose=()=>ok(d.returnValue==='ok'?$('codeIn').value.trim():'');d.returnValue='';d.showModal()})}
 async function askHost(kind,image,text,signal){let code='';try{code=localStorage.getItem('air-code')||''}catch{}
- if(!code)code=await askCode();if(!code)throw{code:'cancelled'};
+ if(!code){const r=await fetch('/api/ask',{signal}).then(r=>r.json()).catch(()=>null);if(r&&r.ready===false)throw{code:'not_set_up'};code=await askCode()}if(!code)throw{code:'cancelled'};
  const b64=image&&await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(image)});
  const res=await fetch('/api/ask',{method:'POST',signal,headers:{'content-type':'application/json','x-access-code':encodeURIComponent(code)},body:JSON.stringify({kind,image:b64||undefined,text})}).catch(e=>{throw{code:e.name==='AbortError'?'cancelled':'network'}});
  const out=await res.json().catch(()=>null);if(res.status===401){try{localStorage.removeItem('air-code')}catch{}throw{code:'bad_code'}}
