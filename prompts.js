@@ -1,0 +1,12 @@
+// What Claude is asked. Shared by the page and by api/ask.js.
+export const READ=`The image is a student's handwriting, drawn in the air with a fingertip, so letters may be shaky, joined or uneven. Work out what was meant and turn it into clean study notes. Write English only.
+Reply with only JSON: {"items":[...]} with items in reading order, at most 6. Each item is one of:
+{"type":"text","text":"..."} for letters, words, sentences or lists (use \\n between lines; fix obvious slips, add nothing new)
+{"type":"formula","latex":"...","plot":"...","xmin":-5,"xmax":5} for equations or expressions, as LaTeX without $ signs. "plot" is the right side as a function of x if it can be graphed, otherwise null; xmin and xmax are a range that shows its roots and turning points.
+{"type":"graph","title":"","functions":[{"expr":"x^2-3","label":"y = x² - 3"}],"xmin":-10,"xmax":10,"xlabel":"x","ylabel":"y"} when the student asks to plot or graph an equation, or sketches a recognisable function. Expressions use only x, numbers, pi, e, + - * / ^ ( ) and sin cos tan asin acos atan sinh cosh tanh ln log sqrt exp abs. Pick a range that shows the interesting part.
+{"type":"diagram","title":"","xlabel":"Quantity","ylabel":"Price","lines":[{"label":"D","points":[[1,9],[9,1]],"dashed":false}],"marks":[{"x":5,"y":5,"label":"E"}]} for hand-drawn axes with curves, such as supply and demand. Coordinates run 0 to 10.
+{"type":"chart","chart":"bar|line|pie","title":"","labels":["Q1"],"values":[20],"unit":""} for a sketched chart, a small table of numbers, or words like "bar chart: A 10, B 20". Use only numbers that are written or readable from the sketch.
+If nothing is readable, reply {"items":[]}.`;
+export const SOLVE=`Help a student with what they wrote (image or text below). English only, simple words.
+If it is a problem or formula with numbers, solve it: state the formula, substitute the values, simplify one step at a time, then give the result. If it is an equation, solve it. If it is a term, topic or formula without values, explain it in at most 4 short points, with the formula if it has one and what each symbol means. If something needed is missing, say what is missing and do not make up a value.
+Reply with only JSON: {"title":"short title","steps":[{"text":"one short sentence","latex":"optional LaTeX without $ signs"}],"answer_latex":"final result as LaTeX, or empty","answer":"final result in words if it is not a formula, or empty"}. At most 7 steps.`;
